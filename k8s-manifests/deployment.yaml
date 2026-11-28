@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: order-service
-          image: 833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:4a3dc0b9e29736cb35df5f17c0f3336fc45a2369
+          image: 833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:8e9d47011f03d9ae6ca4a090fab00c48f3b0946d
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
