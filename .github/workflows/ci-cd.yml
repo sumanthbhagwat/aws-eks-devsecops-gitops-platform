@@ -94,27 +94,26 @@ jobs:
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
 
-  deploy-to-eks:
-    name: 3. Deploy to Amazon EKS & Verify Rollout
+  update-gitops-manifest:
+    name: 3. Update GitOps Manifest for ArgoCD
     needs: build-scan-push
     runs-on: ubuntu-latest
+    permissions: {
+      contents: write
+    }
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Configure AWS Credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ env.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Update Kubeconfig for EKS
-        run: aws eks update-kubeconfig --region ${{ env.AWS_REGION }} --name ${{ env.EKS_CLUSTER_NAME }}
-
-      - name: Deploy Manifests & Update Image Tag
-        env:
-          IMAGE_TAG: ${{ github.sha }}
+      - name: Update Image Tag in k8s-manifests/deployment.yaml
         run: |
-          kubectl apply -f k8s-manifests/
-          kubectl set image deployment/order-service order-service=833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:$IMAGE_TAG
-          kubectl rollout status deployment/order-service --timeout=120s
+          sed -i "s/833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:[tag]*/833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:${{ github.sha }}/g" k8s-manifests/deployment.yaml
+          sed -i "s/order-service:latest/order-service:${{ github.sha }}/g" k8s-manifests/deployment.yaml
+
+      - name: Commit & Push GitOps Change (Triggers ArgoCD)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s-manifests/deployment.yaml
+          git diff --staged --quiet || git commit -m "chore(gitops): update image tag to ${{ github.sha }} [skip ci]"
+          git push origin main
