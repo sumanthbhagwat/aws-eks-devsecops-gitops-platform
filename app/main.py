@@ -57,3 +57,4 @@ def create_order(order: OrderCreate):
 # CI/CD OIDC verified
 # OIDC thumbprint fixed
 # OIDC exact sub claim verified
+# trigger full green pipeline
