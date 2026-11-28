@@ -55,3 +55,4 @@ def create_order(order: OrderCreate):
     orders_db.append(new_order)
     return new_order
 # CI/CD OIDC verified
+# OIDC thumbprint fixed
