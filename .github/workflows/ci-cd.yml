@@ -107,7 +107,7 @@ jobs:
 
       - name: Update Image Tag in k8s-manifests/deployment.yaml
         run: |
-          sed -i "s/833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:[tag]*/833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:${{ github.sha }}/g" k8s-manifests/deployment.yaml
+          sed -i "s|order-service:[a-zA-Z0-9_.-]*|order-service:${{ github.sha }}|g" k8s-manifests/deployment.yaml
           sed -i "s/order-service:latest/order-service:${{ github.sha }}/g" k8s-manifests/deployment.yaml
 
       - name: Commit & Push GitOps Change (Triggers ArgoCD)
