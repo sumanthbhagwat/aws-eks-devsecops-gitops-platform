@@ -50,14 +50,14 @@ jobs:
     needs: test-and-code-scan
     runs-on: ubuntu-latest
     outputs:
-      image_tag: ${GITHUB_SHA::7}
+      image_tag: ${{ github.sha }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Set Short Commit SHA Tag
         id: meta
-        run: echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        run: echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
 
       - name: Configure AWS Credentials via OIDC (Keyless)
         uses: aws-actions/configure-aws-credentials@v4
@@ -72,14 +72,14 @@ jobs:
       - name: Build Multi-Stage Docker Image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${GITHUB_SHA::7}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest ./app
 
       - name: Trivy Container Image Security Gate
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${GITHUB_SHA::7}"
+          image-ref: "${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}"
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
@@ -89,7 +89,7 @@ jobs:
       - name: Push Verified Image to Amazon ECR
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${GITHUB_SHA::7}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
@@ -113,7 +113,7 @@ jobs:
 
       - name: Deploy Manifests & Update Image Tag
         env:
-          IMAGE_TAG: ${GITHUB_SHA::7}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
           kubectl apply -f k8s-manifests/
           kubectl set image deployment/order-service order-service=://amazonaws.com
