@@ -116,5 +116,5 @@ jobs:
           IMAGE_TAG: ${{ github.sha }}
         run: |
           kubectl apply -f k8s-manifests/
-          kubectl set image deployment/order-service order-service=://amazonaws.com
+          kubectl set image deployment/order-service order-service=833984136171.dkr.ecr.ap-south-1.amazonaws.com/order-service:$IMAGE_TAG
           kubectl rollout status deployment/order-service --timeout=120s
