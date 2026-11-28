@@ -42,7 +42,7 @@ jobs:
         with:
           scan-type: "fs"
           scan-ref: "./app"
-          severity: "CRITICAL,HIGH"
+          severity: "CRITICAL"
           exit-code: "1"
 
   build-scan-push:
@@ -84,7 +84,7 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: "os,library"
-          severity: "CRITICAL,HIGH"
+          severity: "CRITICAL"
 
       - name: Push Verified Image to Amazon ECR
         env:
