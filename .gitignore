@@ -1,8 +1,17 @@
+# Terraform local cache & state files
 .terraform/
 *.tfstate
 *.tfstate.*
 .terraform.lock.hcl
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Python / OS artifacts
 __pycache__/
+*.py[cod]
 .pytest_cache/
-*.pyc
-wheels/
+.env
+.DS_Store
